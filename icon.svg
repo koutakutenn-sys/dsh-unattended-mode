@@ -1,0 +1,14 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="17.5" cy="19" r="10.5" fill="url(#unattended-clock)"/>
+  <circle cx="17.5" cy="19" r="6.8" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.2"/>
+  <path d="M17.5 12.8V19L22 21.6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M15 5.8H20" stroke="#5E9FF5" stroke-width="2" stroke-linecap="round"/>
+  <path d="M17.5 5.8V8.2" stroke="#5E9FF5" stroke-width="2"/>
+  <circle cx="28.4" cy="10" r="2.1" fill="#7A8CFF"/>
+  <defs>
+    <linearGradient id="unattended-clock" x1="11" y1="9" x2="24" y2="29" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6DB9FB"/>
+      <stop offset="1" stop-color="#3650DE"/>
+    </linearGradient>
+  </defs>
+</svg>

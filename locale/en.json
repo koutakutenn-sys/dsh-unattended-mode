@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Unattended mode",
+    "description": "Adds an Unattended button beside Auto review when Auto review is active. It toggles a per-session unattended mode that sets Auto Review approval policy to never (denials return AUTO_REVIEW_DENIED), injects the editable prompt and enabled or disabled status on the next model step, and restores ask when turned off."
+  }
+}

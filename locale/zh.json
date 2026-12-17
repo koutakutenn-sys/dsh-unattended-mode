@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "无人值守模式",
+    "description": "在官方自动审查控件旁加入「无人值守」按钮，仅当会话启用自动审查时显示。开启后把 Auto Review 的审批策略设为 never，使审核拒绝立即生效并返回 AUTO_REVIEW_DENIED，同时在下一轮向模型注入可编辑的 Prompt 和开启状态；关闭时恢复 ask 并注入关闭状态。"
+  }
+}
