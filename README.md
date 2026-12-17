@@ -1,40 +1,42 @@
 # dsh-unattended-mode
 
-DeepSeek Harness 插件：为启用了官方 **Auto review / 自动审查** 的会话提供「无人值守」开关。
+English | [简体中文](README.zh-CN.md) | [繁體中文（香港）](README.zh-HK.md)
 
-## 功能
+A DeepSeek Harness plugin that adds an **Unattended** switch for sessions using the official **Auto review** permission preset.
 
-- 仅在当前会话的官方权限预设是「自动审查（Auto review）」时，在输入栏的自动审查控件旁显示「无人值守」按钮（`conversation.input.left` 插槽）。
-- 点击按钮开启：把当前会话的审批策略从 `ask` 改为 `never`。之后 Auto Review 的拒绝不会再弹出人工审批，立即返回 `AUTO_REVIEW_DENIED`。
-- 开启后在下一次模型步骤注入一条上下文消息，包含：
-  - 明确标注「无人值守模式：已开启 / ENABLED」；
-  - 当前审批策略为 `never` 与 `AUTO_REVIEW_DENIED` 的说明；
-  - 用户可编辑的 Prompt 内容。
-- 关闭时恢复原来的 `ask` 策略，并注入「无人值守模式：已关闭 / DISABLED」状态，告知模型之前的无人值守 Prompt 不再适用。
-- 如果用户在开启期间从官方控件切离 Auto review，或把审批策略改回 `ask`，插件会自动结束无人值守模式并注入关闭状态，避免按钮状态与实际审批策略不一致。
-- 点击按钮旁的铅笔图标可以编辑并保存 Prompt；内容保存在当前 profile 的插件配置 `dsh-unattended-mode.prompt`（最长 20000 字符），修改即时生效，无需重载插件。
-- 也支持命令：`/unattended-mode on`、`/unattended-mode off`、`/unattended-mode status`。
+## Features
 
-## 安装
+- Shows an **Unattended** button beside the official Auto review control in the composer (`conversation.input.left` slot) only when the current session uses the official **Auto review** permission preset.
+- Clicking the button enables unattended mode: the current session approval policy changes from `ask` to `never`. Auto review denials no longer prompt for manual approval and instead return `AUTO_REVIEW_DENIED` immediately.
+- After enabling, the plugin injects one context message on the next model step containing:
+  - an explicit **Unattended mode: ENABLED** status;
+  - a note that the approval policy is `never` and denials return `AUTO_REVIEW_DENIED`;
+  - the user-editable prompt.
+- Turning the mode off restores the normal `ask` policy and injects an **Unattended mode: DISABLED** status, telling the model that the previous unattended prompt no longer applies.
+- If the user switches away from Auto review through the official controls while unattended mode is active, or changes the approval policy back to `ask`, the plugin ends unattended mode automatically and injects the disabled status so the button never disagrees with the actual approval policy.
+- The pencil button beside the toggle edits and saves the prompt. It is stored in the current profile plugin setting `dsh-unattended-mode.prompt` (up to 20,000 characters); changes take effect immediately without reloading the plugin.
+- Slash commands are also available: `/unattended-mode on`, `/unattended-mode off`, and `/unattended-mode status`.
 
-在 DSH 的 Plugins 页面选择 **Add plugin**，添加本地插件目录（仓库根目录，或你克隆后的本地绝对路径）：
+## Installation
+
+In DSH, open the Plugins page, choose **Add plugin**, and add this local plugin directory (the repository root, or the absolute path where you cloned it):
 
 ```text
 ./dsh-unattended-mode
 ```
 
-该 bundle 的 `engines.dsh` 为 `^0.3.0-rc.3`，适用于当前运行的 DSH 0.3.0-rc.3。
+The bundle declares `engines.dsh` as `^0.3.0-rc.3` and targets the running DSH 0.3.0-rc.3.
 
-## 行为与边界
+## Behavior and boundaries
 
-- 只改变当前会话的 `approval/policy`；不改全局默认策略，不改其他会话。
-- Auto review 的审核逻辑、拒绝文案与 `AUTO_REVIEW_DENIED` 错误码仍由官方 `@deepseek-ai/dsh-experimental-auto-review` 实现；本插件只把官方 `never` 分支需要的审批策略和 override 打开。
-- 插件注入的消息来源是 `source.kind = "unattended-mode"`，因此不会被 Auto Review 误当成新的用户授权；即使用户 Prompt 里写了额外授权，审核仍按官方规则运行。
-- 注入通过官方 `agent.inject()` 进入下一次模型步骤（空闲时是下一轮）；不会主动唤醒空闲会话。
-- 关闭无人值守模式时，只要当前仍是 Auto review，就恢复官方常规的 `ask` 策略；即使开启前的有效默认策略已经是 `never`，关闭也会恢复 `ask`。
-- 如果插件被卸载或热重载，活动中的会话会执行一次 `/unattended-mode off` 并恢复策略。会话 Agent 被销毁（关闭会话或重启应用）时，也会把 `ask` 写回日志并结束无人值守模式，避免已休眠的会话留在 `never`；因此无人值守模式只在当前活动会话期间保持开启，不跨应用重启保留。
+- Only the current session `approval/policy` is changed; the global default policy and other sessions are untouched.
+- The Auto review logic, denial text, and `AUTO_REVIEW_DENIED` error code are still implemented by the official `@deepseek-ai/dsh-experimental-auto-review` package. This plugin only enables the approval policy and durable override required by the official `never` branch.
+- Injected messages use `source.kind = "unattended-mode"`, so Auto review does not mistake them for new user authorization. Even if the configured prompt contains extra authorization language, review still follows the official rules.
+- Injection goes through the official `agent.inject()` API and enters the next model step (or the next turn when the session is idle); it does not wake an idle session.
+- Turning unattended mode off restores official Auto review normal `ask` policy whenever Auto review is still selected. Even if the effective default before enabling was already `never`, turning the mode off restores `ask`.
+- Unloading or hot-reloading the plugin runs `/unattended-mode off` for active sessions and restores their policy. When a session agent is disposed (on session close or app restart), the plugin writes `ask` back to the log and ends unattended mode so dormant sessions cannot remain at `never`. Unattended mode is therefore active only for the lifetime of the current live session and does not persist across app restarts.
 
-## 开发
+## Development
 
 ```sh
 pnpm install
@@ -42,7 +44,7 @@ pnpm test
 pnpm run check
 ```
 
-Host 入口为 `index.js`，浏览器模块为 `client.js`，无构建步骤。
+The Host entry point is `index.js` and the browser module is `client.js`; there is no build step.
 
 ## License
 
